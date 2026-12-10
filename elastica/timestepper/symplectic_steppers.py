@@ -81,7 +81,13 @@ class SymplecticStepperMixin:
         simulation_time = np.float64(time)
         simulation_dt = np.float64(dt)
 
-        for kin_prefactor, kin_step, dyn_step in self.steps_and_prefactors[:-1]:
+        for stage, (kin_prefactor, kin_step, dyn_step) in enumerate(
+            self.steps_and_prefactors[:-1]
+        ):
+            if stage:
+                for system in SystemCollection.final_systems():
+                    system.zeroed_out_external_forces_and_torques(simulation_time)
+
             for system in SystemCollection.final_systems():
                 kin_step(system, simulation_time, simulation_dt)
 
