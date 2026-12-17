@@ -56,6 +56,7 @@ from elastica.callback_functions import CallBackBaseClass, ExportCallBack, MyCal
 from elastica.dissipation import (
     DamperBase,
     AnalyticalLinearDamper,
+    RigidBodyLinearDamper,
     LaplaceDissipationFilter,
     RayleighDissipation,
 )

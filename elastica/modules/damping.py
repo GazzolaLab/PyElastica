@@ -15,21 +15,20 @@ import inspect
 from elastica.systems.dispatch import _bind_operator
 
 from elastica.dissipation import DamperBase
-from elastica.typing import RodType, SystemIdxType
-from elastica.rod.rod_base import RodBase
+from elastica.typing import RodType, RigidBodyType, SystemIdxType
 from .protocol import SystemCollectionProtocol, ModuleProtocol
 
 
 class Damping(SystemCollectionProtocol):
     """
     The Damping class is a module for applying damping
-    on rod-like objects, the simulator class must be derived from
+    on rods and rigid bodies, the simulator class must be derived from
     Damping class.
 
     Attributes
     ----------
     _dampers: list
-        List of damper classes defined for rod-like objects.
+        List of damper classes defined for rods and rigid bodies.
     """
 
     _damping_list: List[ModuleProtocol]
@@ -39,16 +38,14 @@ class Damping(SystemCollectionProtocol):
         super().__init__()
         self._feature_group_finalize.append(self._finalize_dampers)
 
-    def dampen(self, system: "RodType") -> ModuleProtocol:
+    def dampen(self, system: "RodType | RigidBodyType") -> ModuleProtocol:
         """
-        This method applies damping on relevant user-defined
-        system or rod-like object. You must input the system or rod-like
-        object that you want to apply damping on.
+        This method applies damping to a rod or rigid body.
 
         Parameters
         ----------
         system: object
-            System is a rod-like object.
+            Rod or rigid body to damp.
 
         Returns
         -------
@@ -143,7 +140,7 @@ class _Damper:
     def id(self) -> SystemIdxType:
         return self._sys_idx
 
-    def instantiate(self, rod: "RodType") -> DamperBase:
+    def instantiate(self, rod: "RodType | RigidBodyType") -> DamperBase:
         """Constructs a Damper class object after checks"""
         if not hasattr(self, "_damper_cls"):
             raise RuntimeError(

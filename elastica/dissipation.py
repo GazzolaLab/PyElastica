@@ -7,14 +7,12 @@ Built in damper module implementations
 from abc import ABC, abstractmethod
 from typing import Any, Generic, TypeVar, TypeAlias, Callable
 
-from elastica.typing import RodType
-
 from numba import njit
 
 import numpy as np
 from numpy.typing import NDArray
 
-from elastica.typing import SystemType
+from elastica.typing import RodType, RigidBodyType, SystemType
 
 T = TypeVar("T", bound=SystemType)
 
@@ -29,7 +27,7 @@ class DamperBase(Generic[T], ABC):
 
     Attributes
     ----------
-    system : RodBase
+    system : RodType or RigidBodyType
 
     """
 
@@ -82,7 +80,7 @@ class DamperBase(Generic[T], ABC):
     @abstractmethod
     def dampen_rates(self, system: T, time: np.float64) -> None:
         """
-        Dampen rates (velocity and/or omega) of a rod object.
+        Dampen rates (velocity and/or omega) of a rod or rigid body.
 
         Parameters
         ----------
@@ -295,6 +293,35 @@ class AnalyticalLinearDamper(DamperBase):
 
     def dampen_rates(self, system: RodType, time: np.float64) -> None:
         self._dampen_rates_protocol(system)
+
+
+class RigidBodyLinearDamper(DamperBase[RigidBodyType]):
+    """Apply uniform exponential decay to linear and angular velocity."""
+
+    def __init__(
+        self,
+        time_step: np.float64,
+        uniform_damping_constant: np.float64,
+        *,
+        _system: RigidBodyType,
+    ) -> None:
+        """Precompute the decay factor for one time step.
+
+        Parameters
+        ----------
+        time_step : float
+            Simulation time step in seconds.
+        uniform_damping_constant : float
+            Decay rate in inverse seconds for both velocities.
+        _system : RigidBodyType
+            Rigid body supplied by the simulator during finalization.
+        """
+        super().__init__(_system=_system)
+        self._decay = np.exp(-uniform_damping_constant * time_step)
+
+    def dampen_rates(self, system: RigidBodyType, time: np.float64) -> None:
+        system.velocity_collection *= self._decay
+        system.omega_collection *= self._decay
 
 
 class RayleighDissipation(DamperBase):
