@@ -737,9 +737,7 @@ class HelicalBucklingBC(ConstraintBase):
             @ director_end
         )  # rotation_matrix wants vectors 3,1
 
-    def constrain_values(
-        self, system: "RodType | RigidBodyType", time: np.float64
-    ) -> None:
+    def constrain_values(self, system: RodType, time: np.float64) -> None:
         if time > self.twisting_time:
             system.position_collection[..., 0] = self.final_start_position
             system.position_collection[..., -1] = self.final_end_position
@@ -747,9 +745,7 @@ class HelicalBucklingBC(ConstraintBase):
             system.director_collection[..., 0] = self.final_start_directors
             system.director_collection[..., -1] = self.final_end_directors
 
-    def constrain_rates(
-        self, system: "RodType | RigidBodyType", time: np.float64
-    ) -> None:
+    def constrain_rates(self, system: RodType, time: np.float64) -> None:
         if time > self.twisting_time:
             system.velocity_collection[..., 0] = 0.0
             system.omega_collection[..., 0] = 0.0

@@ -84,7 +84,7 @@ class MyCallBack(CallBackBaseClass):
         self.callback_params = callback_params
 
     def make_callback(
-        self, system: RodType, time: np.float64, current_step: int
+        self, system: "RodType | RigidBodyType", time: np.float64, current_step: int
     ) -> None:
 
         if current_step % self.sample_every == 0:
