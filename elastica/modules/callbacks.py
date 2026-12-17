@@ -15,7 +15,7 @@ from elastica.typing import (
 )
 from .protocol import SystemCollectionProtocol, ModuleProtocol
 
-import functools
+from elastica.systems.dispatch import _bind_operator
 
 from elastica.callback_functions import CallBackBaseClass
 
@@ -110,7 +110,7 @@ class CallBacks(SystemCollectionProtocol):
             else:
                 system = self[sys_id]
 
-            callback_operator = functools.partial(
+            callback_operator = _bind_operator(
                 callback_instance.make_callback, system=system
             )
             self._feature_group_callback.add_operators(callback, [callback_operator])

@@ -1,3 +1,4 @@
+from elastica.systems.dispatch import operator
 from elastica.systems.protocol import (
     StaticSystemProtocol,
     SystemProtocol,

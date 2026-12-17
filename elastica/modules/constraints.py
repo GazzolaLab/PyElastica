@@ -7,7 +7,7 @@ Provides the constraints interface to enforce displacement boundary conditions (
 from typing import Any, Type, cast
 import inspect
 
-import functools
+from elastica.systems.dispatch import _bind_operator
 
 import numpy as np
 
@@ -105,10 +105,10 @@ class Constraints(SystemCollectionProtocol):
             sys_id = constraint.id()
             constraint_instance = constraint.instantiate(self[sys_id])
 
-            constrain_values = functools.partial(
+            constrain_values = _bind_operator(
                 constraint_instance.constrain_values, system=self[sys_id]
             )
-            constrain_rates = functools.partial(
+            constrain_rates = _bind_operator(
                 constraint_instance.constrain_rates, system=self[sys_id]
             )
 

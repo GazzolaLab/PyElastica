@@ -11,11 +11,13 @@ from typing import Callable, Any, TypeAlias, Protocol
 import numpy as np
 import numpy.typing as npt
 
+# These aliases also serve as runtime dispatch keys.
+from .rod.rod_base import RodBase as RodType
+from .rigidbody.rigid_body_base import RigidBodyBase as RigidBodyType
+
 if TYPE_CHECKING:
     # Used for type hinting without circular imports
     # NEVER BACK-IMPORT ANY ELASTICA MODULES HERE
-    from .rod.rod_base import RodBase
-    from .rigidbody.rigid_body_base import RigidBodyBase
     from .modules.base_system import BaseSystemCollection
 
     from .modules.protocol import SystemCollectionProtocol
@@ -28,8 +30,6 @@ if TYPE_CHECKING:
     from .memory_block.protocol import BlockSystemProtocol
 
 else:
-    RodBase = "RodBase"
-    RigidBodyType = "RigidBodyBase"
     BaseSystemCollection = "BaseSystemCollection"
 
     SystemCollectionProtocol = "SystemCollectionProtocol"
@@ -48,8 +48,6 @@ BlockSystemType: TypeAlias = "BlockSystemProtocol"
 StepType: TypeAlias = Callable[..., Any]
 SteppersOperatorsType: TypeAlias = tuple[tuple[StepType, ...], ...]
 
-RodType: TypeAlias = "RodBase"
-RigidBodyType: TypeAlias = "RigidBodyBase"
 
 SystemCollectionType: TypeAlias = "SystemCollectionProtocol"
 
