@@ -16,6 +16,7 @@ from elastica.external_forces import (
     inplace_subtraction,
     EndpointForcesSinusoidal,
 )
+from elastica import RodBase, Sphere
 from elastica.utils import Tolerance
 
 
@@ -27,7 +28,7 @@ def mock_rod_init(self):
     self.rest_lengths = 0.0
 
 
-MockRod = type("MockRod", (object,), {"__init__": mock_rod_init})
+MockRod = type("MockRod", (RodBase,), {"__init__": mock_rod_init})
 
 
 class TestNoForces:
@@ -320,3 +321,10 @@ def test_inplace_subtraction(rng, n_elem):
     inplace_subtraction(test_vector, second_input_vector)
 
     assert_allclose(correct_vector, test_vector, atol=Tolerance.atol())
+
+
+def test_uniform_torque_rotates_moment_into_body_frame():
+    body = Sphere(np.zeros(3), 0.1, 1.0)
+    body.director_collection[..., 0] = np.eye(3)[[1, 2, 0]]
+    UniformTorques(2.0, np.eye(3)[0]).apply_torques(body)
+    assert_allclose(body.external_torques[:, 0], [0, 0, 2])

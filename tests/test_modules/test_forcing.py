@@ -202,3 +202,16 @@ class TestForcingMixin:
     def test_constrain_call_on_systems(self):
         # TODO Finish after the architecture is complete
         pass
+
+
+def test_uniform_forces_add_full_load_to_rigid_body():
+    from elastica import Sphere, UniformForces
+
+    sim = TestForcingMixin.SystemCollectionWithForcingMixedin()
+    sphere = Sphere(np.zeros(3), 0.1, 1.0)
+    sim.append(sphere)
+    sim.add_forcing_to(sphere).using(UniformForces, 1.0, np.eye(3)[2])
+    sim.finalize()
+    sim.synchronize(0.0)
+    sim.synchronize(1.0)
+    np.testing.assert_allclose(sphere.external_forces[:, 0], [0, 0, 2])
