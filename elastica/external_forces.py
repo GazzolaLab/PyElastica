@@ -6,7 +6,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from elastica._linalg import _batch_matvec
-from elastica.typing import SystemType, RodType, RigidBodyType
+from elastica.systems.dispatch import operator
+from elastica.typing import RodType, RigidBodyType
 from elastica.utils import _bspline
 
 from numba import njit
@@ -103,7 +104,7 @@ class GravityForces(NoForces):
         self.acc_gravity = np.array(acc_gravity)
 
     def apply_forces(
-        self, system: "RodType | RigidBodyType", time: np.float64 = np.float64(0.0)
+        self, system: RodType | RigidBodyType, time: np.float64 = np.float64(0.0)
     ) -> None:
         self.compute_gravity_forces(
             self.acc_gravity, system.mass, system.external_forces
@@ -133,7 +134,7 @@ class GravityForces(NoForces):
         inplace_addition(external_forces, _batch_product_i_k_to_ik(acc_gravity, mass))
 
 
-class EndpointForces(NoForces):
+class EndpointForces(NoForces[RodType]):
     """
     This class applies constant forces on the endpoint nodes.
 
@@ -173,9 +174,7 @@ class EndpointForces(NoForces):
         assert ramp_up_time > 0.0
         self.ramp_up_time = np.float64(ramp_up_time)
 
-    def apply_forces(
-        self, system: "RodType | RigidBodyType", time: np.float64 = np.float64(0.0)
-    ) -> None:
+    def apply_forces(self, system: RodType, time: np.float64 = np.float64(0.0)) -> None:
         self.compute_end_point_forces(
             system.external_forces,
             self.start_force,
@@ -218,7 +217,7 @@ class EndpointForces(NoForces):
 
 class UniformTorques(NoForces):
     """
-    This class applies a uniform torque (defined in global frame) to the entire rod.
+    Apply a global torque across rod elements or directly to a rigid body.
 
     Attributes
     ----------
@@ -246,8 +245,14 @@ class UniformTorques(NoForces):
             direction = np.array([0.0, 0.0, 0.0])
         self.torque = torque * direction
 
+    @operator
     def apply_torques(
-        self, system: "RodType | RigidBodyType", time: np.float64 = np.float64(0.0)
+        self, system: RodType | RigidBodyType, time: np.float64 = np.float64(0.0)
+    ) -> None: ...
+
+    @apply_torques.for_system(RodType)  # type: ignore[no-redef]
+    def apply_torques(
+        self, system: RodType, time: np.float64 = np.float64(0.0)
     ) -> None:
         n_elems = system.n_elems
         torque_on_one_element = (
@@ -257,10 +262,18 @@ class UniformTorques(NoForces):
             system.director_collection, torque_on_one_element
         )
 
+    @apply_torques.for_system(RigidBodyType)  # type: ignore[no-redef]
+    def apply_torques(
+        self, system: RigidBodyType, time: np.float64 = np.float64(0.0)
+    ) -> None:
+        system.external_torques[:, 0] += (
+            system.director_collection[..., 0] @ self.torque
+        )
 
-class UniformForces(NoForces):
+
+class UniformForces(NoForces[RodType | RigidBodyType]):
     """
-    This class applies a uniform force to the entire rod.
+    Distribute a total force along a rod or apply it at a rigid body’s center of mass.
 
     Attributes
     ----------
@@ -288,9 +301,13 @@ class UniformForces(NoForces):
             direction = np.array([0.0, 0.0, 0.0])
         self.force = (force * direction).reshape(3, 1)
 
+    @operator
     def apply_forces(
-        self, system: "RodType | RigidBodyType", time: np.float64 = np.float64(0.0)
-    ) -> None:
+        self, system: RodType | RigidBodyType, time: np.float64 = np.float64(0.0)
+    ) -> None: ...
+
+    @apply_forces.for_system(RodType)  # type: ignore[no-redef]
+    def apply_forces(self, system: RodType, time: np.float64 = np.float64(0.0)) -> None:
         force_on_one_element = self.force / system.n_elems
 
         system.external_forces += force_on_one_element
@@ -299,8 +316,14 @@ class UniformForces(NoForces):
         system.external_forces[..., 0] -= 0.5 * force_on_one_element[:, 0]
         system.external_forces[..., -1] -= 0.5 * force_on_one_element[:, 0]
 
+    @apply_forces.for_system(RigidBodyType)  # type: ignore[no-redef]
+    def apply_forces(
+        self, system: RigidBodyType, time: np.float64 = np.float64(0.0)
+    ) -> None:
+        system.external_forces += self.force
 
-class MuscleTorques(NoForces):
+
+class MuscleTorques(NoForces[RodType]):
     """
     This class applies muscle torques along the body. The applied muscle torques are treated
     as applied external forces. This class can apply
@@ -392,7 +415,7 @@ class MuscleTorques(NoForces):
             self.my_spline = np.full_like(self.s, fill_value=1.0)
 
     def apply_torques(
-        self, system: "RodType | RigidBodyType", time: np.float64 = np.float64(0.0)
+        self, system: RodType, time: np.float64 = np.float64(0.0)
     ) -> None:
         self.compute_muscle_torques(
             time,
@@ -495,7 +518,7 @@ def inplace_subtraction(
             external_force_or_torque[i, k] -= force_or_torque[i, k]
 
 
-class EndpointForcesSinusoidal(NoForces):
+class EndpointForcesSinusoidal(NoForces[RodType]):
     """
     This class applies sinusoidally varying forces to the ends of a rod.
     Forces are applied in a plane, which is defined by the tangent_direction and normal_direction.
@@ -561,9 +584,7 @@ class EndpointForcesSinusoidal(NoForces):
         assert ramp_up_time >= 0.0
         self.ramp_up_time = np.float64(ramp_up_time)
 
-    def apply_forces(
-        self, system: "RodType | RigidBodyType", time: np.float64 = np.float64(0.0)
-    ) -> None:
+    def apply_forces(self, system: RodType, time: np.float64 = np.float64(0.0)) -> None:
         if time < self.ramp_up_time:
             # When time smaller than ramp up time apply the force in normal direction
             # First pull the rod upward or downward direction some time.
