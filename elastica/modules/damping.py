@@ -12,7 +12,7 @@ on the rods. (see `dissipation.py`).
 from typing import Any, Type, List
 import inspect
 
-import functools
+from elastica.systems.dispatch import _bind_operator
 
 from elastica.dissipation import DamperBase
 from elastica.typing import RodType, SystemIdxType
@@ -77,7 +77,7 @@ class Damping(SystemCollectionProtocol):
             sys_id = damping.id()
             damping_instance = damping.instantiate(self[sys_id])
 
-            dampen_rate = functools.partial(
+            dampen_rate = _bind_operator(
                 damping_instance.dampen_rates, system=self[sys_id]
             )
             self._feature_group_damping.add_operators(damping, [dampen_rate])

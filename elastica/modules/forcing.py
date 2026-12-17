@@ -6,11 +6,11 @@ Provides the forcing interface to apply forces and torques to rod-like objects
 (external point force, muscle torques, etc).
 """
 import logging
-import functools
 import inspect
 from typing import Any, Type, List
 
 from elastica.external_forces import NoForces
+from elastica.systems.dispatch import _bind_operator
 from elastica.typing import SystemType, SystemIdxType
 from elastica.systems.protocol import SystemProtocol
 from .protocol import SystemCollectionProtocol, ModuleProtocol
@@ -70,11 +70,10 @@ class Forcing(SystemCollectionProtocol):
             sys_id = external_force_and_torque.id()
             forcing_instance = external_force_and_torque.instantiate()
 
-            apply_forces = functools.partial(
-                forcing_instance.apply_forces, system=self[sys_id]
-            )
-            apply_torques = functools.partial(
-                forcing_instance.apply_torques, system=self[sys_id]
+            system = self[sys_id]
+            apply_forces = _bind_operator(forcing_instance.apply_forces, system=system)
+            apply_torques = _bind_operator(
+                forcing_instance.apply_torques, system=system
             )
 
             self._feature_group_synchronize.add_operators(

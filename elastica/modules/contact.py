@@ -8,7 +8,7 @@ Provides the contact interface to apply contact forces between objects
 from typing import Type, Any
 import inspect
 
-import functools
+from elastica.systems.dispatch import _bind_operator
 from elastica.typing import (
     SystemIdxType,
     SystemType,
@@ -80,7 +80,7 @@ class Contact(SystemCollectionProtocol):
                 self[second_sys_idx],
             )
 
-            func = functools.partial(
+            func = _bind_operator(
                 contact_instance.apply_contact,
                 system_one=self[first_sys_idx],
                 system_two=self[second_sys_idx],

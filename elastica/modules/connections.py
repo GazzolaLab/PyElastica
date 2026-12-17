@@ -14,7 +14,7 @@ from elastica.typing import (
     RigidBodyType,
 )
 import numpy as np
-import functools
+from elastica.systems.dispatch import _bind_operator
 from elastica.joint import ConnectionBase
 
 from .protocol import SystemCollectionProtocol, ModuleProtocol
@@ -94,14 +94,14 @@ class Connections(SystemCollectionProtocol):
             )
             connect_instance: ConnectionBase = connection.instantiate()
 
-            func_force = functools.partial(
+            func_force = _bind_operator(
                 connect_instance.apply_forces,
                 system_one=self[first_sys_idx],
                 index_one=first_connect_idx,
                 system_two=self[second_sys_idx],
                 index_two=second_connect_idx,
             )
-            func_torque = functools.partial(
+            func_torque = _bind_operator(
                 connect_instance.apply_torques,
                 system_one=self[first_sys_idx],
                 index_one=first_connect_idx,
