@@ -37,9 +37,6 @@ class SystemProtocol(StaticSystemProtocol, Protocol):
 class SymplecticSystemProtocol(SystemProtocol, Protocol):
     """
     Protocol defining the required interface for symplectic time integration.
-    Typically, implementation of these properties are provided in data_structures.py
-    for the specific system, and use to build the block structure.
-
     Any class used with the symplectic timesteppers in :mod:`elastica.timestepper`
     (e.g., :class:`PositionVerlet`, :class:`PEFRL`) must satisfy this protocol.
 
@@ -49,12 +46,13 @@ class SymplecticSystemProtocol(SystemProtocol, Protocol):
     See Also
     --------
     elastica.timestepper.symplectic_steppers : Symplectic stepper implementations
-    elastica.rod.CosseratRod : A concrete implementation satisfying this protocol
+    elastica.memory_block.MemoryBlockCosseratRod : Integrates a batch of rods
+    elastica.memory_block.MemoryBlockRigidBody : Integrates a batch of rigid bodies
 
     """
 
     def update_kinematics(self, time: np.float64, prefac: np.float64) -> None:
-        """Update kinematic state. Typically called after compute_internal_forces_and_torques."""
+        """Update positions and orientations before applying value constraints."""
         ...
 
     def update_dynamics(self, time: np.float64, prefac: np.float64) -> None:

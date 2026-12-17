@@ -22,7 +22,7 @@ Elastica package uses [structural subtyping](https://peps.python.org/pep-0544/) 
         direction RL
         SymST["SymplecticSystemProtocol<br/>(Mixin for timestepper)<br/>• update_kinematics<br/>• update_dynamics"]
         style SymST text-align:left
-        StaticSystemType["Static System Type"<br/>• Plane]
+        StaticSystemType["Static System Type<br/>• Plane"]
         SystemType["(Dynamic) System Type<br/>• CosseratRod (Rod)<br/>• Sphere (RigidBody)<br/>• Cylinder (RigidBody)"]
 
         SystemType --> SymST
@@ -74,6 +74,16 @@ Elastica package uses [structural subtyping](https://peps.python.org/pep-0544/) 
       DynSys --> F <--> St
 
 ```
+
+During `finalize()`, rods share a `MemoryBlockCosseratRod` and rigid bodies share a
+`MemoryBlockRigidBody`. The original systems keep views into the block arrays.
+An open rod has `n_elems + 1` nodes and `n_elems` orientations. A rigid body has
+one node and one orientation at its center of mass.
+
+The stepper iterates over `final_systems()`, which yields the blocks and any
+unblocked dynamic systems. Before synchronization, it calls
+`compute_internal_forces_and_torques(time)` on each. Rods compute internal
+loads. For rigid bodies this method does nothing.
 
 ### System Collection (Features)
 

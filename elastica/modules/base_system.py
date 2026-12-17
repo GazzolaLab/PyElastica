@@ -49,8 +49,8 @@ class BaseSystemCollection(MutableSequence):
         Tuple of allowed type rod-like objects. Here use a base class for objects, i.e. RodBase.
     systems: Callable
         Returns all system objects. Once finalize, block objects are also included.
-    blocks: Callable
-        Returns block objects. Should be called after finalize.
+    final_systems: Callable
+        Yield blocks and unblocked dynamic systems after finalization.
 
     Notes
     -----
@@ -275,24 +275,16 @@ class BaseSystemCollection(MutableSequence):
     @final
     def final_systems(self) -> Generator[SystemType, None, None]:
         """
-        Iterate over all systems in the system collection.
-        This generator is used to pass the systems to the timestepper.
+        Yield the blocks and unblocked dynamic systems advanced by the timestepper.
         """
         for block in self.__final_systems:
             yield block
 
     @final
     def finalize(self) -> None:
-        """
-        This method finalizes the simulator class. When it is called, it is assumed that the user has appended
-        all rod-like objects to the simulator as well as all boundary conditions, callbacks, etc.,
-        acting on these rod-like objects. After the finalize method called,
-        the user cannot add new features to the simulator class.
+        """Build memory blocks and bind features after all systems are registered.
 
-        Parameters
-        ----------
-        verbose: bool
-            If True, will print verbose output.
+        Call once before stepping. No new features can be added afterward.
         """
 
         assert not self._finalize_flag, "The finalize cannot be called twice."
