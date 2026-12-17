@@ -1,9 +1,9 @@
 """
-Data structures and Numba-jitted operators for handling rod components
+Data structures and Numba-jitted operators for handling system components
 and their integration in a symplectic time-stepping scheme.
 
-This module provides the `_RodSymplecticStepperMixin` for managing
-kinematic and dynamic states of rods, and optimized functions for
+This module provides the `_SymplecticStepperMixin` for managing
+kinematic and dynamic states of systems, and optimized functions for
 their in-place updates.
 """
 
@@ -20,18 +20,16 @@ else:
     SymplecticSystemProtocol = "SymplecticSystemProtocol"
 
 
-class _RodSymplecticStepperMixin:
+class _SymplecticStepperMixin:
     """
     Mixin class providing necessary methods for integration of the kinematic and
-    dynamic equations of the rod.
+    dynamic equations of the system.
 
-    This mixin manages the rod's posture (position and directors), velocity
+    This mixin manages the system's posture (position and directors), velocity
     (linear and angular), and acceleration states. It provides `update_kinematics`
     and `update_dynamics` methods to apply updates to these states, typically
     called by a symplectic time-stepper.
     """
-
-    n_nodes: int
 
     # Posture state
     position_collection: NDArray[np.float64]
@@ -109,7 +107,7 @@ def overload_operator_kinematic_numba(
 ) -> None:
     """Performs in-place update of kinematic states (position and director) using Numba.
 
-    This operator updates the position and director collections of a rod based on
+    This operator updates the position and director collections of a system based on
     its velocity and angular velocity. The director update uses Rodrigues' rotation
     formula.
 
@@ -118,13 +116,13 @@ def overload_operator_kinematic_numba(
     prefac : numpy.float64
         Pre-factor (e.g., time step `dt`) to scale the velocity and angular velocity.
     position_collection : numpy.ndarray
-        Position of the rod nodes. Modified in-place.
+        Position of the translational states. Modified in-place.
     director_collection : numpy.ndarray
-        Director (orientation) of the rod elements. Modified in-place.
+        Director (orientation) of the rotational states. Modified in-place.
     velocity_collection : numpy.ndarray
-        Linear velocity of the rod nodes.
+        Linear velocity of the translational states.
     omega_collection : numpy.ndarray
-        Angular velocity of the rod elements.
+        Angular velocity of the rotational states.
     """
     # x += v*dt
     blocksize = position_collection.shape[1]
@@ -144,16 +142,16 @@ def overload_operator_dynamic_numba(
     """Performs in-place update of dynamic states (linear and angular velocities) using Numba.
 
     This operator updates the rate collection (which stores linear and angular velocities)
-    of a rod based on the second derivative array (linear and angular accelerations).
+    of a system based on the second derivative array (linear and angular accelerations).
 
     Parameters
     ----------
     prefac : numpy.float64
         Pre-factor (e.g., time step `dt`) to scale the second derivative terms.
     rate_collection : numpy.ndarray
-        Collection of linear and angular velocities of the rod. Modified in-place.
+        Collection of linear and angular velocities of the system. Modified in-place.
     second_deriv_array : numpy.ndarray
-        Collection of linear and angular accelerations (dv/dt, dω/dt) of the rod.
+        Collection of linear and angular accelerations (dv/dt, dω/dt) of the system.
     """
     # Always goes in LHS : that means the update is on the rates alone
     # (v,ω) += dt * (dv/dt, dω/dt)

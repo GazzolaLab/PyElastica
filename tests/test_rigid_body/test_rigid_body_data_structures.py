@@ -5,7 +5,7 @@ from numpy.testing import assert_allclose
 from elastica.utils import Tolerance
 
 
-from elastica.rigidbody.data_structures import _RigidRodSymplecticStepperMixin
+from elastica.systems.data_structures import _SymplecticStepperMixin
 from elastica._rotations import _rotate
 from elastica.timestepper.symplectic_steppers import (
     PEFRL,
@@ -18,7 +18,7 @@ def make_simple_system_with_positions_directors(start_position, start_director):
     return SimpleSystemWithPositionsDirectors(start_position, start_director)
 
 
-class SimpleSystemWithPositionsDirectors(_RigidRodSymplecticStepperMixin):
+class SimpleSystemWithPositionsDirectors(_SymplecticStepperMixin):
     def __init__(self, start_position, start_director):
         self.a = 0.5
         self.b = 1

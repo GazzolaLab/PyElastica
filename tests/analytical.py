@@ -2,7 +2,7 @@ __doc__ = "Analytically integrable systems, used primarily for testing time-step
 
 import numpy as np
 from elastica._rotations import _rotate
-from elastica.rod.data_structures import _RodSymplecticStepperMixin
+from elastica.systems.data_structures import _SymplecticStepperMixin
 from elastica.rod.rod_base import RodBase
 
 
@@ -19,7 +19,7 @@ class BaseStatefulSystem:
         self._state = new_state
 
 
-class BaseSymplecticSystem(_RodSymplecticStepperMixin):
+class BaseSymplecticSystem(_SymplecticStepperMixin):
     def __init__(self):
         pass
 
@@ -370,7 +370,7 @@ def make_simple_system_with_positions_directors(
     )
 
 
-class SimpleSystemWithPositionsDirectors(_RodSymplecticStepperMixin, RodBase):
+class SimpleSystemWithPositionsDirectors(_SymplecticStepperMixin, RodBase):
     def __init__(self, start_position, end_position, start_director):
         self.ring_rod_flag = False  # TODO:
         self.a = 0.5

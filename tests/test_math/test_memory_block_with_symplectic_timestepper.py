@@ -4,10 +4,10 @@ import pytest
 from elastica.utils import Tolerance
 
 
-from elastica.rod.data_structures import _RodSymplecticStepperMixin
+from elastica.systems.data_structures import _SymplecticStepperMixin
 from elastica._rotations import _get_rotation_matrix
 from elastica.memory_block.memory_block_rod import MemoryBlockCosseratRod
-from elastica.rod.data_structures import (
+from elastica.systems.data_structures import (
     overload_operator_dynamic_numba,
     overload_operator_kinematic_numba,
 )
@@ -80,7 +80,7 @@ class MockRod:
 
 
 class BlockStructureWithSymplecticStepper(
-    MemoryBlockCosseratRod, _RodSymplecticStepperMixin
+    MemoryBlockCosseratRod, _SymplecticStepperMixin
 ):
     def __init__(self, systems):
         MemoryBlockCosseratRod.__init__(self, systems, [i for i in range(len(systems))])
