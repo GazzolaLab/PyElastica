@@ -2,7 +2,7 @@ __doc__ = """Create block-structure class for collection of Cosserat rod systems
 import numpy as np
 from typing import Literal, Callable
 from elastica.typing import SystemIdxType, RodType
-from elastica.rod.data_structures import _RodSymplecticStepperMixin
+from elastica.systems.data_structures import _SymplecticStepperMixin
 from elastica.reset_functions_for_block_structure import _reset_scalar_ghost
 from elastica.rod.cosserat_rod import (
     CosseratRod,
@@ -20,7 +20,7 @@ from .utils import (
 )
 
 
-class MemoryBlockCosseratRod(CosseratRod, _RodSymplecticStepperMixin):
+class MemoryBlockCosseratRod(CosseratRod, _SymplecticStepperMixin):
     """
     Memory block class for Cosserat rod equations.
 
@@ -88,7 +88,7 @@ class MemoryBlockCosseratRod(CosseratRod, _RodSymplecticStepperMixin):
     See Also
     --------
     CosseratRod : Base class for Cosserat rod systems
-    _RodSymplecticStepperMixin : Mixin providing symplectic stepper interface
+    _SymplecticStepperMixin : Mixin providing symplectic stepper interface
     """
 
     def __init__(

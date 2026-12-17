@@ -127,7 +127,7 @@ class TestSteppersAgainstCollectiveSystems:
 
 class TestSteppersAgainstRodLikeSystems:
     """The rods compose specific data-structures that
-    act as an interface to timesteppers (see `rod/data_structures.py`)
+    act as an interface to timesteppers (see `systems/data_structures.py`)
     """
 
     # TODO : Figure out a way of integrating rods with explicit timesteppers

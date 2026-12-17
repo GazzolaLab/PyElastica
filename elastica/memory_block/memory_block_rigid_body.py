@@ -4,10 +4,10 @@ import numpy as np
 from elastica.typing import SystemIdxType, RigidBodyType
 
 from elastica.rigidbody import RigidBodyBase
-from elastica.rigidbody.data_structures import _RigidRodSymplecticStepperMixin
+from elastica.systems.data_structures import _SymplecticStepperMixin
 
 
-class MemoryBlockRigidBody(RigidBodyBase, _RigidRodSymplecticStepperMixin):
+class MemoryBlockRigidBody(RigidBodyBase, _SymplecticStepperMixin):
     def __init__(
         self, systems: list[RigidBodyType], system_idx_list: list[SystemIdxType]
     ) -> None:
@@ -22,9 +22,6 @@ class MemoryBlockRigidBody(RigidBodyBase, _RigidRodSymplecticStepperMixin):
         self._allocate_block_variables_vectors(systems)
         self._allocate_block_variables_matrix(systems)
         self._allocate_block_variables_for_symplectic_stepper(systems)
-
-        # Initialize the mixin class for symplectic time-stepper.
-        _RigidRodSymplecticStepperMixin.__init__(self)
 
     def _allocate_block_variables_scalars(self, systems: list[RigidBodyType]) -> None:
         """

@@ -3,7 +3,7 @@
 import numpy as np
 
 from elastica.rod.cosserat_rod import CosseratRod
-from elastica.rod.data_structures import _RodSymplecticStepperMixin
+from elastica.systems.data_structures import _SymplecticStepperMixin
 from elastica.typing import RodType, SystemIdxType
 
 from elasticapp._memory_block import BlockRodSystem
@@ -48,7 +48,7 @@ PY2CPP_VARNAMES: dict[str, str] = {
 }
 
 
-class MemoryBlockCosseratRod(CosseratRod, _RodSymplecticStepperMixin):
+class MemoryBlockCosseratRod(CosseratRod, _SymplecticStepperMixin):
     """
     Memory block class for Cosserat rod equations.
 
