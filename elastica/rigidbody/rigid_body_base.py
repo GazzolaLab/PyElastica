@@ -39,9 +39,6 @@ class RigidBodyBase(ABC, SystemProtocol):
         self.external_forces: NDArray[np.float64]
         self.external_torques: NDArray[np.float64]
 
-        self.internal_forces: NDArray[np.float64]
-        self.internal_torques: NDArray[np.float64]
-
         self.mass: np.float64
         self.volume: np.float64
         self.length: np.float64
@@ -82,7 +79,6 @@ class RigidBodyBase(ABC, SystemProtocol):
         """
         For rigid body, there is no internal forces and torques
         """
-        pass
 
     def compute_position_center_of_mass(self) -> NDArray[np.float64]:
         """
