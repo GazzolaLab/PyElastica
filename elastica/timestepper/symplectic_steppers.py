@@ -129,8 +129,8 @@ class SymplecticStepperMixin:
         SystemCollection: SystemCollectionType,
         time: np.float64,
         dt: np.float64,
-    ) -> np.float64:  # pragma: no cover
-        from warning import warn
+    ) -> np.float64:
+        from warnings import warn
 
         warn("This method is deprecated. Use the instance method .step instead.")
         return TimeStepper.step(SystemCollection, time, dt)  # type: ignore
