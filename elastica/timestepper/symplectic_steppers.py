@@ -103,6 +103,9 @@ class SymplecticStepperMixin:
             # Constrain only rates
             SystemCollection.constrain_rates(simulation_time)
 
+            for system in SystemCollection.final_systems():
+                system.zeroed_out_external_forces_and_torques(simulation_time)
+
         # Peel the last kinematic step and prefactor alone
         last_kin_prefactor = self.steps_and_prefactors[-1][0]
         last_kin_step = self.steps_and_prefactors[-1][1]
@@ -116,10 +119,6 @@ class SymplecticStepperMixin:
         SystemCollection.apply_callbacks(
             simulation_time, round(simulation_time / simulation_dt)
         )
-
-        # Zero out the external forces and torques
-        for system in SystemCollection.final_systems():
-            system.zeroed_out_external_forces_and_torques(simulation_time)
 
         return simulation_time
 
