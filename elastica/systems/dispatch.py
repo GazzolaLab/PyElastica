@@ -1,4 +1,7 @@
-"""Select system-specific methods when simulation extensions are finalized."""
+"""Select system-specific methods when simulation extensions are finalized.
+
+skim0119: this mimicks overloading behavior, although it have some potential issues downstream.
+"""
 
 from functools import partial, wraps
 from inspect import signature
