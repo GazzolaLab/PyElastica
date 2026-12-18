@@ -114,3 +114,33 @@ loads. For rigid bodies this method does nothing.
       DynSys --> Feature <--> St
 
 ```
+
+#### Choosing an operator by system type
+
+An ordinary method works unchanged when one implementation covers all targets.
+When rods and rigid bodies need different behavior, register each implementation
+under the same method name. This example pushes the last node of an open rod
+or the center of a rigid body.
+
+```python
+from elastica import NoForces, RodBase, RigidBodyBase
+from elastica.systems.dispatch import operator
+
+class Push(NoForces):
+    @operator
+    def apply_forces(self, system, time): ...
+
+    @apply_forces.for_system(RodBase)
+    def apply_forces(self, system, time):
+        system.external_forces[0, -1] += 2.0
+
+    @apply_forces.for_system(RigidBodyBase)
+    def apply_forces(self, system, time):
+        system.external_forces[0, 0] += 2.0
+```
+
+Register the load with `sim.add_forcing_to(system).using(Push)`. During
+`finalize()`, the simulator selects the most specific implementation and
+reuses it at each step. Missing or ambiguous matches raise `TypeError`.
+For a joint, `@apply_forces.for_system(RodBase, RigidBodyBase)` matches
+a rod first and a rigid body second.

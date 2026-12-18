@@ -25,9 +25,9 @@ Compatibility
 Connection / Joints             Rod  Rigid Body
 =============================== ==== ===========
 ConnectionBase                  ✅   ✅
-FreeJoint                       ✅   ❌
-FixedJoint                      ✅   ❌
-HingeJoint                      ✅   ❌
+FreeJoint                       ✅   ✅
+FixedJoint                      ✅   ✅
+HingeJoint                      ✅   ✅
 =============================== ==== ===========
 
 Built-in Connection / Joint
