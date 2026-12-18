@@ -66,7 +66,7 @@ class NoForces(Generic[S]):
 
 class GravityForces(NoForces):
     """
-    This class applies a constant gravitational force to the entire rod.
+    Apply a constant gravitational acceleration to a rod or rigid body.
 
     Attributes
     ----------
@@ -103,12 +103,22 @@ class GravityForces(NoForces):
         assert len(acc_gravity) == 3, "Gravity acceleration vector must be 3D"
         self.acc_gravity = np.array(acc_gravity)
 
+    @operator
     def apply_forces(
         self, system: RodType | RigidBodyType, time: np.float64 = np.float64(0.0)
-    ) -> None:
+    ) -> None: ...
+
+    @apply_forces.for_system(RodType)  # type: ignore[no-redef]
+    def apply_forces(self, system: RodType, time: np.float64 = np.float64(0.0)) -> None:
         self.compute_gravity_forces(
             self.acc_gravity, system.mass, system.external_forces
         )
+
+    @apply_forces.for_system(RigidBodyType)  # type: ignore[no-redef]
+    def apply_forces(
+        self, system: RigidBodyType, time: np.float64 = np.float64(0.0)
+    ) -> None:
+        system.external_forces += self.acc_gravity[:, None] * system.mass
 
     @staticmethod
     @njit(cache=True)  # type: ignore
