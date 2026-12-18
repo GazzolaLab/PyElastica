@@ -67,3 +67,26 @@ def test_joints_accept_rod_and_rigid_body(joint):
     joint.apply_torques(rod, -1, sphere, 0)
     np.testing.assert_allclose(rod.external_forces[:, -1], [1, 1, 0])
     np.testing.assert_allclose(sphere.external_forces[:, 0], [-1, -1, 0])
+
+
+def test_gravity_accumulates_before_and_after_rigid_body_packing():
+    class Simulation(ea.BaseSystemCollection, ea.Forcing):
+        pass
+
+    sim = Simulation()
+    acceleration = np.array([1.0, -2.0, 3.0])
+    bodies = (
+        ea.Sphere(np.zeros(3), 0.1, 1.0),
+        ea.Cylinder(np.zeros(3), np.eye(3)[2], np.eye(3)[1], 1.0, 0.1, 2.0),
+    )
+    for body in bodies:
+        ea.GravityForces(acceleration).apply_forces(body)
+        np.testing.assert_allclose(body.external_forces[:, 0], acceleration * body.mass)
+        sim.append(body)
+        sim.add_forcing_to(body).using(ea.GravityForces, acc_gravity=acceleration)
+    sim.finalize()
+    sim.synchronize(0.0)
+    for body in bodies:
+        np.testing.assert_allclose(
+            body.external_forces[:, 0], 2 * acceleration * body.mass
+        )
