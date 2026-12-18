@@ -15,6 +15,7 @@ Damping is used to numerically stabilize the simulations.
 
    DamperBase
    AnalyticalLinearDamper
+   RigidBodyLinearDamper
    LaplaceDissipationFilter
 
 Compatibility
@@ -23,10 +24,13 @@ Compatibility
 =============================== ==== ===========
 Damping/Numerical Dissipation   Rod  Rigid Body
 =============================== ==== ===========
-AnalyticalLinearDamper          ✅       ✅
+AnalyticalLinearDamper          ✅       ❌
+RigidBodyLinearDamper           ❌       ✅
 LaplaceDissipationFilter        ✅       ❌
 =============================== ==== ===========
 
+For uniform rigid-body damping, use
+``sim.dampen(body).using(RigidBodyLinearDamper, time_step=dt, uniform_damping_constant=nu)``.
 
 Built-in Dampers
 ----------------
@@ -38,6 +42,9 @@ Built-in Dampers
    :show-inheritance:
 
 .. autoclass:: AnalyticalLinearDamper
+   :special-members: __init__
+
+.. autoclass:: RigidBodyLinearDamper
    :special-members: __init__
 
 .. autoclass:: LaplaceDissipationFilter
