@@ -83,11 +83,11 @@ class SurfaceJointSideBySide(ConnectionBase):
         **kwargs,
     ):
         super().__init__()
-        
+
         self.k = np.array(k)
-        
+
         self.nu = np.array(nu)
-        
+
         self.k_repulsive = np.array(k_repulsive)
 
         self.offset_btw_rods = np.array(offset_btw_rods)
