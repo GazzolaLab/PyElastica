@@ -18,7 +18,7 @@ You can also download the source code for PyElastica directly from [GitHub](http
 All options:
 - `examples`: installs dependencies to run example cases,
 found under the folder [`examples`](https://github.com/GazzolaLab/PyElastica/tree/master/examples).
-- `docs`: packages to build documentation
+- `docs`: packages to build documentation (Python 3.13+ only)
 
 Options can be combined e.g.
 ```bash

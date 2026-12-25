@@ -2,7 +2,7 @@ Simulator
 =========
 
 .. automodule:: elastica.modules.base_system
-   :members:
+   :members: BaseSystemCollection
    :exclude-members: __weakref__, __init__, __str__, insert
 
 .. automodule:: elastica.modules.callbacks
@@ -19,7 +19,7 @@ Simulator
 
 .. automodule:: elastica.modules.forcing
    :members:
-   :exclude-members: __weakref__, __init__, __call__, _ExtForceTorque 
+   :exclude-members: __weakref__, __init__, __call__, _ExtForceTorque
 
 .. automodule:: elastica.modules.damping
    :members:
