@@ -8,17 +8,12 @@ In addition, we utilize the following extensions to enhance the documentation :c
 
 ## Build documentation
 
-The `sphinx` is already initialized in `docs` directory.
-In order to build the documentation, you will need additional
-packages listed in extra dependencies.
+Building the documentation requires Python 3.13 or newer. PyElastica itself still supports Python 3.11 and 3.12, where the `docs` extra installs no additional packages.
+
+From the repository root, run
 
 ```bash
-make install-dev-deps  # This will install dependencies for documentation
-
-# Build documentation
-cd docs
-make clean
-make html
+uv run --locked --python 3.13 --extra docs make -C docs html
 ```
 
 Once the documentation building is done, open `docs/_build/html/index.html` to view.

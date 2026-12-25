@@ -25,7 +25,7 @@ All options:
 
 - ``examples``: installs dependencies to run example cases,
   found under the folder `examples <https://github.com/GazzolaLab/PyElastica/tree/master/examples>`__.
-- ``docs``: packages to build documentation
+- ``docs``: packages to build documentation (Python 3.13+ only)
 
 Options can be combined, e.g.
 
