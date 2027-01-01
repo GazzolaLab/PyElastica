@@ -16,12 +16,13 @@ from elastica.external_forces import (
     inplace_subtraction,
     EndpointForcesSinusoidal,
 )
-from elastica import RodBase, Sphere
+from elastica import CosseratRod, RodBase, Sphere
 from elastica.utils import Tolerance
 
 
 def mock_rod_init(self):
     self.n_elems = 0.0
+    self.ring_rod_flag = False
     self.external_forces = 0.0
     self.external_torques = 0.0
     self.director_collection = 0.0
@@ -160,6 +161,36 @@ def test_uniform_forces(rng, n_elem, forces, time=0.0):
     uniform_forces.apply_forces(mock_rod, time)
 
     assert_allclose(mock_rod.external_forces.sum(), force, atol=Tolerance.atol())
+
+
+@pytest.mark.parametrize("n_elem", [4, 8])
+def test_uniform_forces_ring_rod(n_elem, monkeypatch):
+    # ring_rod appends to REQUISITE_MODULES; keep that isolated to this test.
+    monkeypatch.setattr(
+        CosseratRod, "REQUISITE_MODULES", CosseratRod.REQUISITE_MODULES.copy()
+    )
+    rod = CosseratRod.ring_rod(
+        n_elements=n_elem,
+        ring_center_position=np.zeros(3),
+        direction=np.array([0.0, 1.0, 0.0]),
+        normal=np.array([1.0, 0.0, 0.0]),
+        base_length=1.0,
+        base_radius=0.05,
+        density=1.0,
+        youngs_modulus=1.0,
+    )
+    force = 8.0
+    direction = np.array([0.0, 1.0, 0.0])
+    rod.external_forces[:] = 2.0
+    before = rod.external_forces.copy()
+
+    UniformForces(force, direction).apply_forces(rod)
+
+    added_forces = rod.external_forces - before
+    assert_allclose(added_forces.sum(axis=1), force * direction)
+    assert_allclose(
+        added_forces, np.repeat((force * direction / n_elem)[:, None], n_elem, axis=1)
+    )
 
 
 # Now test muscle torques
