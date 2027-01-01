@@ -322,9 +322,10 @@ class UniformForces(NoForces[RodType | RigidBodyType]):
 
         system.external_forces += force_on_one_element
 
-        # Because mass of first and last node is half
-        system.external_forces[..., 0] -= 0.5 * force_on_one_element[:, 0]
-        system.external_forces[..., -1] -= 0.5 * force_on_one_element[:, 0]
+        # Only open rods have half-mass endpoint nodes.
+        if not system.ring_rod_flag:
+            system.external_forces[..., 0] -= 0.5 * force_on_one_element[:, 0]
+            system.external_forces[..., -1] -= 0.5 * force_on_one_element[:, 0]
 
     @apply_forces.for_system(RigidBodyType)  # type: ignore[no-redef]
     def apply_forces(
